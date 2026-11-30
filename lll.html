@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Unkaha... Adhoora... Main.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --page-w: min(44vw, 390px, 50vh);
+      --page-h: calc(var(--page-w) * 1.42);
+      --leather-dark: #23120b;
+      --leather-mid: #3b1e12;
+      --leather-light: #562d1b;
+      --gold: #d4af37;
+      --gold-bright: #f5dc82;
+      --paper-base: #f7eedc;
+      --paper-edge: #e5d5b7;
+      --ink-dark: #2c1b12;
+      --ink-muted: #6e5140;
+      --margin-red: rgba(178, 68, 68, 0.35);
+      --line-blue: rgba(94, 128, 152, 0.14);
+      --flip-speed: 0.85s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #160c07;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(255, 198, 122, 0.14) 0%, rgba(28, 14, 8, 0.88) 62%, #0a0503 100%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 26px),
+        linear-gradient(180deg, #1f110a 0%, #120905 100%);
+      font-family: 'Merriweather', 'Tiro Devanagari Hindi', Georgia, serif;
+      color: var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ambient Glow & Dust */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, rgba(244, 178, 84, 0.11), transparent 56%);
+      animation: candleFlicker 5s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes candleFlicker {
+      0% { opacity: 0.78; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1.02); }
+    }
+
+    .dust-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .dust {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(247, 214, 146, 0.35);
+      box-shadow: 0 0 6px rgba(247, 214, 146, 0.5);
+      animation: floatDust linear infinite;
+    }
+
+    @keyframes floatDust {
+      0% { transform: translateY(105vh) translateX(0); opacity: 0; }
+      20% { opacity: 0.7; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) translateX(24px); opacity: 0; }
+    }
+
+    /* Main Stage */
+    .stage {
+      position: relative;
+      z-index: 5;
+      width: 100vw;
+      height: calc(100dvh - 88px);
+      padding-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2200px;
+    }
+
+    /* Book Spread Wrapper: Strictly horizontal side-by-side */
+    .book-wrapper {
+      position: relative;
+      width: calc(var(--page-w) * 2);
+      height: var(--page-h);
+      transform-style: preserve-3d;
+      transform: translateX(calc(var(--page-w) * -0.5)) rotateX(3deg) scale(1.24);
+      transition: transform 0.9s cubic-bezier(0.25, 0.85, 0.3, 1);
+    }
+
+    .book-wrapper.is-open {
+      transform: translateX(0px) rotateX(3deg) scale(1);
+    }
+
+    @media (min-width: 768px) {
+      :root {
+        --page-w: min(41vw, 410px, 52vh);
+        --page-h: calc(var(--page-w) * 1.38);
+      }
+      .book-wrapper {
+        transform: translateX(calc(var(--page-w) * -0.5)) rotateX(4deg) scale(1.06);
+      }
+      .book-wrapper.is-open {
+        transform: translateX(0px) rotateX(4deg) scale(1);
+      }
+    }
+
+    /* Hardcover Backboards */
+    .hardcover-board {
+      position: absolute;
+      top: -8px;
+      height: calc(var(--page-h) + 16px);
+      width: calc(var(--page-w) + 10px);
+      background:
+        repeating-linear-gradient(45deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 2px, transparent 2px, transparent 5px),
+        linear-gradient(135deg, var(--leather-light), var(--leather-dark));
+      border: 1.5px solid #160a05;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.78), inset 0 0 14px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    .hardcover-left {
+      left: -10px;
+      border-radius: 10px 2px 2px 10px;
+      opacity: 0;
+      transition: opacity 0.4s ease 0.2s;
+    }
+
+    .book-wrapper.is-open .hardcover-left {
+      opacity: 1;
+    }
+
+    .hardcover-right {
+      left: var(--page-w);
+      border-radius: 2px 10px 10px 2px;
+    }
+
+    /* Central Spine Bridge */
+    .spine-bridge {
+      position: absolute;
+      top: -8px;
+      left: calc(var(--page-w) - 8px);
+      width: 16px;
+      height: calc(var(--page-h) + 16px);
+      background: linear-gradient(90deg, #1b0c06 0%, #3d2013 50%, #1b0c06 100%);
+      border-top: 1.5px solid #140804;
+      border-bottom: 1.5px solid #140804;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.35s ease 0.2s;
+    }
+
+    .book-wrapper.is-open .spine-bridge {
+      opacity: 1;
+    }
+
+    /* Paper Block Thickness */
+    .paper-block {
+      position: absolute;
+      top: 0;
+      width: var(--page-w);
+      height: var(--page-h);
+      background: var(--paper-edge);
+      pointer-events: none;
+    }
+
+    .paper-block-left {
+      left: 0;
+      border-radius: 5px 0 0 5px;
+      box-shadow:
+        -2px 1.5px 0 #d6c3a1,
+        -4px 3px 0 #c6b08b,
+        -6px 4.5px 0 #b39b74,
+        -9px 6px 14px rgba(0,0,0,0.55);
+      opacity: 0;
+      transition: opacity 0.35s ease 0.25s;
+    }
+
+    .book-wrapper.is-open .paper-block-left {
+      opacity: 1;
+    }
+
+    .paper-block-right {
+      left: var(--page-w);
+      border-radius: 0 5px 5px 0;
+      box-shadow:
+        2px 1.5px 0 #d6c3a1,
+        4px 3px 0 #c6b08b,
+        6px 4.5px 0 #b39b74,
+        9px 6px 14px rgba(0,0,0,0.55);
+    }
+
+    /* 3D Flippable Sheets */
+    .sheet {
+      position: absolute;
+      top: 0;
+      left: var(--page-w);
+      width: var(--page-w);
+      height: var(--page-h);
+      transform-origin: 0% 50%;
+      transform-style: preserve-3d;
+      transition: transform var(--flip-speed) cubic-bezier(0.645, 0.045, 0.355, 1);
+      cursor: pointer;
+    }
+
+    .sheet.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .sheet.cover-sheet {
+      top: -8px;
+      height: calc(var(--page-h) + 16px);
+      width: calc(var(--page-w) + 10px);
+    }
+
+    .face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .face-front {
+      transform: rotateY(0deg);
+      z-index: 2;
+    }
+
+    .face-back {
+      transform: rotateY(180deg);
+      z-index: 1;
+    }
+
+    /* ============================================================
+       FRONT LEATHER COVER
+       ============================================================ */
+    .leather-front {
+      border-radius: 2px 10px 10px 2px;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 224, 178, 0.08), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.16) 0px, rgba(0, 0, 0, 0.16) 2px, transparent 2px, transparent 5px),
+        linear-gradient(145deg, #4b2617 0%, #2b140b 55%, #1b0c06 100%);
+      border: 1.5px solid #160a05;
+      box-shadow:
+        inset 10px 0 18px rgba(0, 0, 0, 0.72),
+        inset -2px 0 4px rgba(255, 215, 150, 0.14),
+        8px 14px 28px rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--page-w) * 0.065);
+    }
+
+    .spine-ribs {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(var(--page-w) * 0.085);
+      height: 100%;
+      background: linear-gradient(90deg, rgba(0,0,0,0.55), rgba(255,255,255,0.06) 55%, rgba(0,0,0,0.45));
+      border-right: 1px solid rgba(212, 175, 55, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      padding: 18px 0;
+    }
+
+    .spine-rib {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(255,225,160,0.18), rgba(0,0,0,0.65));
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .gold-frame {
+      position: relative;
+      width: calc(100% - var(--page-w) * 0.08);
+      height: 100%;
+      margin-left: calc(var(--page-w) * 0.065);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: inset 0 0 0 3px rgba(35, 18, 11, 0.8), inset 0 0 0 4px rgba(212, 175, 55, 0.32);
+      border-radius: 3px;
+      padding: calc(var(--page-w) * 0.06) calc(var(--page-w) * 0.045);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: calc(var(--page-w) * 0.06);
+      height: calc(var(--page-w) * 0.06);
+      border-color: var(--gold);
+      border-style: solid;
+      opacity: 0.85;
+    }
+    .corner-tl { top: 4px; left: 4px; border-width: 1.5px 0 0 1.5px; }
+    .corner-tr { top: 4px; right: 4px; border-width: 1.5px 1.5px 0 0; }
+    .corner-bl { bottom: 4px; left: 4px; border-width: 0 0 1.5px 1.5px; }
+    .corner-br { bottom: 4px; right: 4px; border-width: 0 1.5px 1.5px 0; }
+
+    .cover-emblem {
+      font-size: calc(var(--page-w) * 0.065);
+      color: var(--gold);
+      letter-spacing: 3px;
+    }
+
+    .cover-title-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(var(--page-w) * 0.028);
+    }
+
+    .cover-subtitle-top {
+      font-family: 'Playfair Display', serif;
+      font-size: calc(var(--page-w) * 0.034);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: rgba(245, 220, 130, 0.78);
+    }
+
+    .cover-main-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: calc(var(--page-w) * 0.066);
+      font-weight: 900;
+      line-height: 1.25;
+      background: linear-gradient(180deg, #fff1b8 0%, #d4af37 52%, #9a741c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.9));
+    }
+
+    .cover-divider {
+      width: 65%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .cover-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: calc(var(--page-w) * 0.042);
+      color: rgba(245, 226, 175, 0.86);
+      line-height: 1.32;
+      max-width: 94%;
+    }
+
+    .cover-footer-hint {
+      font-family: 'Playfair Display', serif;
+      font-size: calc(var(--page-w) * 0.035);
+      letter-spacing: 0.6px;
+      line-height: 1.35;
+      color: var(--gold-bright);
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      padding: 6px 10px;
+      border-radius: 12px;
+    }
+
+    /* Leather Strap & Brass Clasp */
+    .leather-clasp {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc(var(--page-w) * 0.16);
+      height: calc(var(--page-w) * 0.11);
+      background: linear-gradient(180deg, #4b2515, #291209);
+      border: 1px solid #140804;
+      border-radius: 14px 4px 4px 14px;
+      box-shadow: -3px 3px 8px rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      padding-left: 5px;
+      z-index: 10;
+      transition: transform 0.35s ease, opacity 0.3s ease;
+    }
+
+    .leather-clasp.unfastened {
+      transform: translateY(-50%) translateX(20px) rotateY(48deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .brass-snap {
+      width: calc(var(--page-w) * 0.06);
+      height: calc(var(--page-w) * 0.06);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff3bd, #d4af37 55%, #7a5811 100%);
+      border: 1px solid #4a3306;
+    }
+
+    /* ============================================================
+       INSIDE FRONT COVER (EX-LIBRIS + FEHRIST)
+       ============================================================ */
+    .inside-front-cover {
+      border-radius: 10px 2px 2px 10px;
+      background:
+        repeating-radial-gradient(circle at 20% 80%, #2c1810 0px, #3b2015 8px, #21110b 16px),
+        #28150d;
+      border: 1.5px solid #160a05;
+      padding: calc(var(--page-w) * 0.032);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ex-libris-card {
+      width: 100%;
+      height: 100%;
+      background: var(--paper-base);
+      border-radius: 5px 2px 2px 5px;
+      border: 1px solid rgba(139, 98, 56, 0.45);
+      box-shadow: inset -10px 0 18px rgba(80, 50, 25, 0.14);
+      padding: calc(var(--page-w) * 0.03) calc(var(--page-w) * 0.035);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .ex-libris-header {
+      text-align: center;
+      border-bottom: 1px solid rgba(139, 98, 56, 0.35);
+      padding-bottom: 2px;
+    }
+
+    .ex-libris-tag {
+      font-size: calc(var(--page-w) * 0.022);
+      letter-spacing: 1.4px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .ex-libris-owner {
+      font-family: 'Playfair Display', serif;
+      font-size: calc(var(--page-w) * 0.04);
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin-top: 1px;
+    }
+
+    .ex-libris-owner span {
+      border-bottom: 1px dotted #8c5a32;
+      color: #6b3418;
+    }
+
+    .fehrist-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1px 0;
+    }
+
+    .fehrist-title {
+      font-family: 'Playfair Display', serif;
+      font-size: calc(var(--page-w) * 0.033);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-align: center;
+      color: #5c3118;
+      margin-bottom: 2px;
+    }
+
+    .fehrist-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--page-h) * 0.0022);
+    }
+
+    .fehrist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: calc(var(--page-w) * 0.034);
+      letter-spacing: 0.3px;
+      color: var(--ink-dark);
+      border-bottom: 1px dotted rgba(110, 81, 64, 0.32);
+      padding-bottom: 1px;
+      cursor: pointer;
+    }
+
+    .fehrist-item:hover {
+      color: #8f3d16;
+    }
+
+    .fehrist-num {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      color: #8c5a32;
+    }
+
+    .ex-libris-footer {
+      text-align: center;
+      font-size: calc(var(--page-w) * 0.024);
+      font-style: italic;
+      color: var(--ink-muted);
+      border-top: 1px solid rgba(139, 98, 56, 0.3);
+      padding-top: 2px;
+    }
+
+    /* ============================================================
+       INNER PAPER PAGES
+       ============================================================ */
+    .paper-face {
+      background-color: var(--paper-base);
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 22px,
+          var(--line-blue) 22px,
+          var(--line-blue) 23px
+        ),
+        radial-gradient(circle at 50% 50%, rgba(255, 250, 240, 0.55) 0%, rgba(214, 192, 156, 0.38) 100%);
+      padding: calc(var(--page-w) * 0.042) calc(var(--page-w) * 0.046);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--ink-dark);
+      overflow: hidden;
+    }
+
+    .paper-right {
+      border-radius: 0 5px 5px 0;
+      border-right: 1px solid rgba(155, 126, 86, 0.45);
+      box-shadow: inset 14px 0 22px -10px rgba(48, 28, 14, 0.28);
+    }
+
+    .paper-left {
+      border-radius: 5px 0 0 5px;
+      border-left: 1px solid rgba(155, 126, 86, 0.45);
+      box-shadow: inset -14px 0 22px -10px rgba(48, 28, 14, 0.28);
+    }
+
+    .paper-right::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--page-w) * 0.075);
+      width: 1px;
+      background: var(--margin-red);
+      pointer-events: none;
+    }
+
+    .paper-left::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: calc(var(--page-w) * 0.075);
+      width: 1px;
+      background: var(--margin-red);
+      pointer-events: none;
+    }
+
+    .page-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(139, 98, 56, 0.35);
+      padding-bottom: 3px;
+      margin-bottom: calc(var(--page-h) * 0.008);
+      padding-left: calc(var(--page-w) * 0.032);
+    }
+
+    .paper-left .page-meta {
+      padding-left: 0;
+      padding-right: calc(var(--page-w) * 0.032);
+    }
+
+    .page-date {
+      font-family: 'Caveat', cursive;
+      font-size: calc(var(--page-w) * 0.043);
+      font-weight: 700;
+      color: #7c3f1d;
+    }
+
+    .page-num {
+      font-family: 'Playfair Display', serif;
+      font-size: calc(var(--page-w) * 0.031);
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .page-body {
+      flex: 1;
+      padding-left: calc(var(--page-w) * 0.032);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: calc(var(--page-h) * 0.0085);
+      overflow: hidden;
+    }
+
+    .paper-left .page-body {
+      padding-left: 0;
+      padding-right: calc(var(--page-w) * 0.032);
+    }
+
+    .chapter-heading {
+      font-family: 'Playfair Display', 'Tiro Devanagari Hindi', serif;
+      font-size: calc(var(--page-w) * 0.046);
+      font-weight: 700;
+      color: #4a2311;
+      line-height: 1.16;
+    }
+
+    .chapter-text {
+      font-family: 'Merriweather', 'Tiro Devanagari Hindi', Georgia, serif;
+      font-size: calc(var(--page-w) * 0.0325);
+      line-height: 1.38;
+      color: var(--ink-dark);
+    }
+
+    .shayari-quote {
+      margin-top: 3px;
+      padding: calc(var(--page-w) * 0.018) calc(var(--page-w) * 0.024);
+      border-left: 2.5px solid #9e5a2b;
+      background: rgba(185, 145, 95, 0.14);
+      font-family: 'Playfair Display', 'Tiro Devanagari Hindi', serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: calc(var(--page-w) * 0.0355);
+      color: #5a2c14;
+      line-height: 1.32;
+    }
+
+    .opinion-prompt {
+      margin-top: 6px;
+      padding: calc(var(--page-w) * 0.018) calc(var(--page-w) * 0.024);
+      border-radius: 4px;
+      border: 1px dashed rgba(124, 63, 29, 0.45);
+      background: rgba(212, 175, 55, 0.14);
+      font-family: 'Merriweather', 'Tiro Devanagari Hindi', serif;
+      font-size: calc(var(--page-w) * 0.031);
+      font-weight: 700;
+      color: #4a2311;
+      line-height: 1.35;
+    }
+
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 4px;
+      padding-left: calc(var(--page-w) * 0.032);
+      font-size: calc(var(--page-w) * 0.0265);
+      color: var(--ink-muted);
+      font-style: italic;
+      border-top: 1px dashed rgba(139, 98, 56, 0.22);
+    }
+
+    .paper-left .page-footer {
+      padding-left: 0;
+      padding-right: calc(var(--page-w) * 0.032);
+    }
+
+    /* ============================================================
+       USER EDITABLE FINAL PAGE
+       ============================================================ */
+    .editable-form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      height: 100%;
+    }
+
+    .diary-input-title {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed rgba(124, 63, 29, 0.45);
+      font-family: 'Playfair Display', serif;
+      font-size: calc(var(--page-w) * 0.048);
+      font-weight: 700;
+      color: #4a2311;
+      padding: 2px 0;
+      outline: none;
+      user-select: text;
+    }
+
+    .diary-textarea {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      resize: none;
+      font-family: 'Caveat', cursive;
+      font-size: calc(var(--page-w) * 0.05);
+      line-height: 1.35;
+      color: #2c1b12;
+      outline: none;
+      user-select: text;
+    }
+
+    .save-entry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .save-btn {
+      background: #4e2714;
+      color: #f7eedc;
+      border: 1px solid #8c5a32;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'Merriweather', serif;
+      font-size: calc(var(--page-w) * 0.029);
+      cursor: pointer;
+    }
+
+    .save-status {
+      font-size: calc(var(--page-w) * 0.027);
+      color: #4f6d3a;
+      font-style: italic;
+    }
+
+    /* ============================================================
+       BOTTOM FLOATING CONTROL BAR
+       ============================================================ */
+    .control-bar {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 12px));
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(20, 10, 6, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78);
+      max-width: 95vw;
+    }
+
+    .ctrl-btn {
+      background: rgba(212, 175, 55, 0.14);
+      color: #f3dfb3;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: 'Merriweather', serif;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(180deg, #d4af37, #a8821d);
+      color: #1b0d06;
+      font-weight: 600;
+      border-color: #f5dc82;
+    }
+
+    .spread-indicator {
+      font-family: 'Playfair Display', serif;
+      font-size: 12px;
+      color: #d8c094;
+      padding: 0 4px;
+      min-width: 68px;
+      text-align: center;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <div class="dust-container" id="dustContainer"></div>
+
+  <main class="stage" id="stage">
+    <div class="book-wrapper" id="bookWrapper">
+      <div class="hardcover-board hardcover-left"></div>
+      <div class="hardcover-board hardcover-right"></div>
+      <div class="spine-bridge"></div>
+      <div class="paper-block paper-block-left"></div>
+      <div class="paper-block paper-block-right"></div>
+    </div>
+  </main>
+
+  <nav class="control-bar" aria-label="Diary Controls">
+    <button class="ctrl-btn primary" id="toggleOpenBtn">Open Diary</button>
+    <button class="ctrl-btn" id="prevBtn" disabled>← Prev</button>
+    <span class="spread-indicator" id="spreadIndicator">Closed Diary</span>
+    <button class="ctrl-btn" id="nextBtn">Next →</button>
+    <button class="ctrl-btn" id="soundBtn" title="Sound On/Off">🔊</button>
+  </nav>
+
+  <script>
+    /* ============================================================
+       DIARY PAGES DATA (21 PAGES TOTAL)
+       ============================================================ */
+    const diaryPages = [
+      // Page 01: Panna 1
+      {
+        num: "01",
+        date: "Panna 1",
+        title: "Khud se ek shikayat...",
+        paragraphs: [
+          "I hate myself a lot... Pata nahi kyun, aajkal khud se hi bahut naraz rehne laga hoon.",
+          "Apni zindagi apni marzi se nahi, dusron ki marzi se jee raha hoon. Kabhi kisi ko khush karne ke liye, toh kabhi kisi ki umeedon par khara utarne ke liye apni khushi ko hi nazarandaaz kar diya.",
+          "Meri bhi zindagi ki kitaab mein kuch aise panne hain, jinhe main dobara kholna nahi chahta.",
+          "Kuch galtiyan meri hain, kuch faisle mere hain aur kuch yaadein aisi hain jinhe yaad karne ki himmat aaj bhi nahi hoti.",
+          "Lekin unhi pannon ke aakhir mein ek baat likhi hui hai, jis par aaj bhi yakeen karta hoon..."
+        ],
+        quote: "“Koi milne aaye ya na aaye, aapke karm aapse zaroor milne aayenge.” — Shayad waqt har us baat ka jawab dega, jiska jawab aaj mere paas nahi hai."
+      },
+
+      // Page 02: Panna 2 (1/2)
+      {
+        num: "02",
+        date: "Panna 2 (1/2)",
+        title: "Meri zindagi ka sabse khoobsurat hissa, meri family...",
+        paragraphs: [
+          "Agar meri zindagi ki kitaab ka sabse khoobsurat panna koi hai, toh woh meri family hai.",
+          "Mere papa... unke baare mein jitna likhun, shayad utna kam hai.",
+          "Unhone mujhe khilaya, pilaya, pehnaya aur meri zarooraton ko poora karne ke liye na jaane kitni mehnat ki. Khud ki khwahishon ko peeche rakhkar meri khushiyon ke liye khade rahe.",
+          "Aaj bhi unhe mehnat karte dekhta hoon toh dil mein ek ajeeb sa dard hota hai.",
+          "Bas ek khwahish hai ki ek din unke kandhon ka bojh thoda kam kar sakun."
+        ],
+        quote: "Aur meri maa... “Main maa ke baare mein kya likhun, maa ne hi toh mujhe likha hai.”"
+      },
+
+      // Page 03: Panna 2 (2/2)
+      {
+        num: "03",
+        date: "Panna 2 (2/2)",
+        title: "Maa ki mamta aur meri behnein...",
+        paragraphs: [
+          "Unke pyaar, unki mamta aur unke tyag ko shabdon mein bayaan karna mere liye mumkin nahi hai.",
+          "Shayad duniya mein koi bhi kitaab maa ke pyaar ko poori tarah likh nahi sakti.",
+          "Aur meri behnein... mujhe achhi behnein mili, lekin afsos hai ki main shayad ek achha bhai hone ki zimmedari poori tarah nahi nibha paya.",
+          "Zindagi ke kuch aise panne the, jinhe maine jaldi mein bina samjhe hi palat diya.",
+          "Aaj un baaton ka regret hota hai. Kaash kuch rishte aur kuch pal thoda aur sambhal kar jee paata."
+        ],
+        quote: null
+      },
+
+      // Page 04: Panna 3 (1/2)
+      {
+        num: "04",
+        date: "Panna 3 (1/2)",
+        title: "Dosti, kuch adhure kirdaar...",
+        paragraphs: [
+          "Agar baat dosti ki karun, toh shayad main bhi is rishte ko poori tarah nahi nibha paya.",
+          "Meri zindagi mein kuch dost aaye. Ek dost se galti hui, lekin uske bawajood woh aaj bhi mere saath hai. Shayad har rishte mein galtiyon se zyada unhe maaf karne ki himmat zaroori hoti hai.",
+          "Lekin ek doosra dost bhi tha, jo meri hi galti ki wajah se mujhse door ho gaya.",
+          "Aur sach kahun toh mujhe zindagi mein sabse zyada regret isi baat ka hai.",
+          "Kabhi-kabhi lagta hai ki kaash us waqt thoda samajhdaar hota, kaash kuch baatein waqt par keh di hoti",
+          "kaash apni galti ko samay rehte samajh liya hota. Aaj bhi us dosti ke khatam hone ka afsos dil mein kahin reh gaya hai."
+        ],
+        quote: "“Bas apna masla na sambhal paaye, warna yun toh kitno ke kaam aaye the.”"
+      },
+
+      // Page 05: Panna 3 (2/2)
+      {
+        num: "05",
+        date: "Panna 3 (2/2)",
+        title: "Umeedein aur apnapan...",
+        paragraphs: [
+          "Aur shayad isi dosti aur umeedon ke beech ek baat samajh aayi...",
+          "Maine kai logon ko apni zindagi mein importance di.",
+          "Unhe bataya ki woh mere liye kitne important hain, lekin shayad unki nazron mein meri koi khaas jagah thi hi nahi. Jinhe maine apna waqt diya, unke liye main shayad sirf time pass tha.",
+          "Shayad meri aadat hi kuch aisi rahi hai, jin logon se sabse zyada apnapan chaha, unhi ke liye sabse zyada khada raha."
+        ],
+        quote: "“Kisi ke liye khaas hone ki galatfahmi mat paalna, log tumhe paakar bhi behtar ki talaash mein rehte hain.” • “Main unki kabr par chhatri lekar khada tha, jo mujhe aksar baarish mein ghar se nikaal diya karte the.”"
+      },
+
+      // Page 06: Panna 4 (1/2)
+      {
+        num: "06",
+        date: "Panna 4 (1/2)",
+        title: "Ek akele insaan ka safar...",
+        paragraphs: [
+          "Main zindagi mein shayad hamesha se akela raha hoon.",
+          "Logon ke beech rehkar bhi kai baar khud ko akela mehsoos kiya hai. Har raat sone se pehle ek hi sawaal aankhon ke saamne aa jaata hai—aage jo raasta chuna hai, kya woh sahi hai ya galat? Kya jis manzil ke liye itna kuch chhodkar aaya hoon, woh kabhi milegi bhi?",
+          "Jab pehli baar MCA karne ke liye Jaipur aaya tha, us raat ka manzar aaj bhi yaad hai",
+          "Ek anjaan shehar, ek anjaan jagah aur main bilkul akela.",
+          "Us raat chupchaap baithkar bahut roya tha. Baar-baar mann mein ek hi khayal aa raha tha ki aakhir kyun aaya main yahan? Apna ghar, apne log aur apni purani zindagi chhodkar kis raaste par nikal aaya hoon?"
+        ],
+        quote: null
+      },
+
+      // Page 07: Panna 4 (2/2)
+      {
+        num: "07",
+        date: "Panna 4 (2/2)",
+        title: "Apna gaon aur adhura safar...",
+        paragraphs: [
+          "Wahan apni ek alag si zindagi thi, kheti-kisani wali zindagi thi. Apne log the, apna gaon tha aur ek sukoon tha.",
+          "Lekin kehte hain na, kuch paane ke liye kuch khona padta hai. Bas usi umeed mein apni purani duniya chhodkar ek naye safar par nikal pada.",
+          "Pata nahi meri manzil kahan hai, bas safar jaari hai."
+        ],
+        quote: "“Kisi ko ghar se nikalte hi mil gayi manzil, koi hamari tarah umr bhar safar mein raha.”"
+      },
+
+      // Page 08: Panna 5
+      {
+        num: "08",
+        date: "Panna 5",
+        title: "Ek adhuri si mohabbat...",
+        paragraphs: [
+          "Baat ishq ki ho aur meri zindagi ki kitaab mein uska koi panna na ho",
+          "aisa kaise ho sakta hai? Ek anjaan shehar mein koi apna sa laga tha. Pata nahi kab, kaise aur kyun, lekin dil ko woh achhi lagne lagi thi. Kuch ehsaas aise the jo kabhi keh nahi paaya.",
+          "Kabhi lagta tha ki kaash koi kahani meri bhi hoti, lekin hum toh ek middle-class parivaar se the",
+          "upar se kisani se jude hue. Pata nahi kyun, mann mein ye baat baith gayi thi ki shayad hamare hisse mein aisi prem kahaniyan nahi hoti.",
+          "Bas phir kya tha, ek adhuri si Laila-Majnu ki kahani shuru hone se pehle hi khatam ho gayi.",
+          "Woh ishq bhi ek tarfa tha aur uski kahani bhi shayad sirf mere dil tak hi reh gayi."
+        ],
+        quote: "“Wajah poochhogi toh umr nikal jaayegi, achhi lagti ho, bas itna hi kaafi hai.” — Kuch ehsaas bayaan nahi kiye jaate, bas dil mein reh jaate hain."
+      },
+
+      // Page 09: Panna 6
+      {
+        num: "09",
+        date: "Panna 6",
+        title: "Ek galatfahmi, jise logon ne ishq samajh liya...",
+        paragraphs: [
+          "Zindagi mein ek aur waqya hua tha.",
+          "Ek khoobsurat mohtarma ko phoolon ka guldasta diya tha.",
+          "Mere liye woh bas ek khoobsurat lamha aur ek achha gesture tha, lekin kisi ne use mohabbat samajh liya.",
+          "Woh ishq nahi tha, bas ek galatfahmi thi. Har phool dene wala aashiq nahi hota aur har muskurahat ke peeche mohabbat nahi hoti.",
+          "Lekin kabhi-kabhi log hamare iraadon ko woh naam de dete hain, jo humne kabhi socha bhi nahi hota."
+        ],
+        quote: null
+      },
+
+      // Page 10: Panna 7 (1/2)
+      {
+        num: "10",
+        date: "Panna 7 (1/2)",
+        title: "Khud se ek aur sawaal...",
+        paragraphs: [
+          "Aaj khud se bahut disappointed hoon. Zindagi ki itni umar nikal gayi,",
+          "lekin ab tak kuch aisa nahi kar paaya jisse apne parivaar ke liye kuch kar sakun.",
+          "Sabse zyada takleef tab hoti hai jab aaj bhi apne papa ko mehnat karte hue dekhta hoon.",
+          "Dil mein ek hi sawaal uthta hai ki aakhir kab tak woh hamare liye itni mehnat karte rahenge?",
+          "Kab main unke kandhon ka bojh halka kar paunga? Kab woh din aayega jab papa ko meri wajah se sukoon milega?",
+          "Kabhi-kabhi unhe dekhkar khud se nazrein milane ki himmat nahi hoti."
+        ],
+        quote: null
+      },
+
+      // Page 11: Panna 7 (2/2)
+      {
+        num: "11",
+        date: "Panna 7 (2/2)",
+        title: "Maa-Papa ke sukoon ki khwahish...",
+        paragraphs: [
+          "Woh apni poori zindagi parivaar ke liye laga rahe hain aur main aaj bhi apni manzil talaash raha hoon.",
+          "Mujhe duniya se kuch bahut bada nahi chahiye. Bas ek din itna kaabil banna hai ki maa-papa",
+          "ko kisi cheez ki chinta na rahe. Meri sabse badi khwahish hai ki ek din papa se keh sakun...",
+          "Kabhi-kabhi itni thakaan aur niraasha hoti hai ki khud se hi sawaal karne lagta hoon",
+          "ki aakhir ye sab kab badlega? Lekin dil ke kisi kone mein abhi bhi ek umeed baaki hai."
+        ],
+        quote: "“Papa, ab aap thoda aaram kar lo, baaki zimmedariyan mujhe sambhalne do.”"
+      },
+
+      // Page 12: Panna 8
+      {
+        num: "12",
+        date: "Panna 8",
+        title: "Woh jo har baar kehta hai, sab theek hai...",
+        paragraphs: [
+          "Maine apni zindagi mein na jaane kitne logon ko hasaya hai, kitno ke dukh sune hain, aur kitno ko unke mushkil waqt mein sahara diya hai.",
+          "Jab kisi ko takleef mein dekha, toh uski baat suni, use samjhaya aur koshish ki ki woh apne dard se bahar aa sake.",
+          "Lekin afsos, un apno mein se kisi ne mere muskurate chehre ke peeche chhupe dard ko samajhne ki koshish nahi ki. Kisi ne ye nahi poochha ki jo sabko sambhalta hai, woh khud kaise sambhal raha hai?",
+          "Shayad isi wajah se maine dheere-dheere apne dukh ko apne tak rakhna seekh liya. Ab na kisi se kuch kehne ka mann karta hai, na kisi se apni takleef baantne ka."
+        ],
+        quote: `“Agar mauka mila kabhi, to kagaz par apni thakaan likhunga,<br>mazboot kandhon ke peeche chhupa, woh thaka hua insaan likhunga.<br>Woh jo har mushkil mein muskura kar kehta hai, 'Sab theek hai...'<br>Us ek jhooth ke peeche dabe, hazaaron toofaan likhunga.”`
+      },
+
+      // Page 13: Panna 9 - Kuch dard jo kisi ko bataye nahi...
+      {
+        num: "13",
+        date: "Panna 9",
+        title: "Kuch dard jo kisi ko bataye nahi...",
+        paragraphs: [
+          "Maine woh waqt bhi dekha hai, jab apne hi log dheere-dheere ajnabi ban gaye.",
+          "Maine woh raatein bhi guzaari hain, jab aankhon mein aansu the, magar dil ki baat sunne wala koi nahi tha.",
+          "Maine khud ko andar se tootte hue dekha hai, phir bhi sabne mere chehre par muskurahat dekhi hai.",
+          "Kuch rishton ki sachchai waqt ne dikhayi, kuch dard ne mujhe bina bataye bahut kuch sikha diya."
+        ],
+        quote: "“Isliye mujhe chup rehna dekh kamzor mat samajhna, maine umr se zyada zindagi ko mehsoos kiya hai.”"
+      },
+
+      // Page 14: Panna 10 - Ek sawaal khud se...
+      {
+        num: "14",
+        date: "Panna 10",
+        title: "Ek sawaal khud se...",
+        paragraphs: [
+          "Jab ek ladka kisi building par khada hota hai, toh zaroori nahi ki woh duniya se haar chuka ho.",
+          "Kabhi-kabhi woh bas apni zindagi ko samajhne ki koshish kar raha hota hai. Woh sochta hai ki aakhir usne apni zindagi mein kiya kya hai? Woh duniya se itna alag kyun hai? Aakhir uske andar aisa kya khaas hai?",
+          "Kabhi mann karta hai ki zindagi ki is naav mein dobara sawar hi na hoon.",
+          "Kyunki jab peeche mudkar dekhta hoon, toh lagta hai ki na apne liye kuch kar paaya, na apne parivaar ke liye.",
+          "Ghar walon ne mujhse bahut umeedein lagayi thi. Unhone sapne dekhe the ki main kuch bada karunga",
+          ", apni ek pehchaan banaunga. Lekin koi ye nahi samajh paata ki us \"kuch bade\" ko haasil karne ki koshish mein main andar hi andar kitna kuch jhel raha hoon.",
+          "Sabse zyada dard tab hota hai, jab poori koshish karne ke baad bhi haath mein nakaami hi aati hai.",
+          "Aisa lagta hai jaise meri saari mehnat ke bawajood duniya ne mujhe bas ek hi naam diya hai — \"Nakaam.\""
+        ],
+        quote: `“Har baar girkar khud ko sambhala hai maine,<br>Har dard ko khamoshi se paala hai maine.<br>Log faisla suna dete hain nakaami ka,<br>Unhe kya pata kitni baar khud ko aazmaya hai maine...”`
+      },
+
+      // Page 15: Panna 11 (1/2) - Ghar se door hone ki ek wajah...
+      {
+        num: "15",
+        date: "Panna 11 (1/2)",
+        title: "Ghar se door hone ki ek wajah...",
+        paragraphs: [
+          "Log aksar mujhse kehte hain, \"Tum toh ghar se bahar rehte ho, tumhe ghar ki yaad nahi aati?\"",
+          "Kaise samjhaun unhe ki ghar chhodne ka faisla koi raaton-raat nahi leta. Iske peeche saalon ke taane,",
+          "roz ki beizzati aur woh ghutan hoti hai, jise insaan har roz apne andar daba kar jeeta hai.",
+          "Jab aapki awaaz ko baar-baar badtameezi ka naam diya jaaye,",
+          "jab apno ke beech hi aapki pehchaan aur wajood khatam hone lage, toh insaan dheere-dheere dooriyan banana seekh leta hai.",
+          "<strong>Ghar chhodna hamesha nafrat nahi hoti, kabhi-kabhi khud ko zinda rakhne aur apni pehchaan bachane ka aakhiri raasta hota hai.</strong>"
+        ],
+        quote: null
+      },
+
+      // Page 16: Panna 11 (2/2) - Sapne, taane aur ghar ki yaad...
+      {
+        num: "16",
+        date: "Panna 11 (2/2)",
+        title: "Sapne, taane aur ghar ki yaad...",
+        paragraphs: [
+          "Maine bhi ghar apno se nafrat karke nahi chhoda tha. Main toh apne kuch sapne poore karne nikla tha.",
+          "Mere papa ek kisan hain. Maine unhe hamesha mehnat karte dekha hai. Lekin logon ke taane aaj bhi yaad hain...",
+          "\"Kisan ka beta hai, aakhir mein kheti hi toh karega.\"",
+          "Bas isi zid, isi umeed aur apne sapnon ko lekar ek anjaan shehar aa gaya. Yahan na apna ghar tha, na apne log aur na hi koi aisa kandha, jis par sir rakhkar apna dard bata sakun. Kabhi-kabhi raat ko bahut yaad aata hai apna ghar, apna gaon aur woh purani zindagi."
+        ],
+        quote: `“Ghar se door hoon, par dil aaj bhi wahin reh jaata hai,<br>Jahan bachpan guzra tha, woh ghar har raat yaad aata hai...”`
+      },
+
+      // Page 17: Mere Apne (1/2 - Meri Behnein)
+      {
+        num: "17",
+        date: "Mere Apne (1/2)",
+        title: "Mere apne, jinse main sabse zyada pyaar karta hoon...",
+        paragraphs: [
+          "<strong>Meri behnein...</strong>",
+          "Pata nahi tumhare liye kitna pyaar hai mere dil mein. Shayad main kabhi shabdon mein bayaan bhi nahi kar paunga.",
+          "Tumhari yaad mujhe har roz aati hai. Kabhi-kabhi tumhare baare mein sochkar khud ko khushkismat samajhta hoon ki mujhe tumhare jaisi behnein mili.",
+          "Lekin isi ke saath dil mein ek afsos bhi rehta hai ki main tumhare liye woh bhai nahi ban paaya, jo tum deserve karti thi.",
+          "Tum mere liye kitni khaas ho, shayad ye baat main kabhi theek se bata hi nahi paaya."
+        ],
+        quote: null
+      },
+
+      // Page 18: Mere Apne (2/2 - Mere Bade Bhai & Mere Papa)
+      {
+        num: "18",
+        date: "Mere Apne (2/2)",
+        title: "Mere bade bhai aur mere papa...",
+        paragraphs: [
+          "<strong>Mere bade bhai...</strong> Agar meri zindagi mein kisi ne mere liye apna sab kuch lagaya hai",
+          "toh unmein mere bade bhai ka naam sabse upar hai. Unhone mere liye kitna kuch chhoda hai, apni khwahishon ko peeche rakha hai. Aaj main jahan bhi hoon, usmein unka yogdaan utna hi hai jitna ek baap ka apne bete ki zindagi banane mein hota hai.",
+          "<strong>Mere papa...</strong> Papa ne mujhe khandaan ke sabse achhe college mein padhaya ki ek din beta parivaar ka naam roshan karega.",
+          "Kabhi-kabhi ye sochkar dil bahut dukhta hai ki kahin meri wajah se unhe woh taane na sunne pad jaayein, jo unke bete ki nakaami ke naam par unhe sunne padte."
+        ],
+        quote: `“Khud ke dard toh har roz chhupa leta hoon main,<br>Bas apno ki aankhon mein apne liye mayoosi nahi dekhna chahta hoon...”`
+      },
+
+      // Page 19: Aakhri Panna (1/3)
+      {
+        num: "19",
+        date: "Aakhri Panna (1/3)",
+        title: "Abhi kahani khatam nahi hui...",
+        paragraphs: [
+          "Pata nahi meri zindagi ki kitaab mein abhi kitne panne baaki hain.",
+          "Kuch rishte kho diye, kuch log bichhad gaye, kuch khwaab adhure reh gaye aur",
+          "kuch galtiyan aisi kar di jinhe aaj bhi sudhaarne ka mann karta hai.",
+          "Main ye nahi kehta ki meri har kahani mein galti doosron ki thi.",
+          "Kuch jagah galti meri bhi thi aur kuch jagah main apne hi rishte sambhal nahi paaya."
+        ],
+        quote: null
+      },
+
+      // Page 20: Aakhri Panna (2/3)
+      {
+        num: "20",
+        date: "Aakhri Panna (2/3)",
+        title: "Sabse khoobsurat panna abhi baaki hai...",
+        paragraphs: [
+          "Lekin ab bas ek khwahish hai... Ki ek din apni zindagi apni marzi se jee sakun.",
+          "Apne maa-papa ko khush dekh sakun. Apni behno ke liye ek achha bhai ban sakun aur un logon ko bhi waqt de sakun jo sach mein mere apne hain.",
+          "Abhi tak ki kahani mein bahut dard hai, bahut saare regrets hain, lekin main nahi",
+          "chahta ki meri poori kitaab ka anjaam bhi aisa hi ho.",
+          "Mujhe poora bharosa hai ki is kitaab ka sabse khoobsurat panna abhi likha jaana baaki hai..."
+        ],
+        quote: null
+      },
+
+      // Page 21: Aakhri Panna (3/3) - Alag Page Mein Shayari
+      {
+        num: "21",
+        date: "Aakhri Panna (3/3)",
+        title: "Bas ek insaan hoon...",
+        paragraphs: [],
+        quote: `“थोड़ा स्वार्थी हूँ, थोड़ा मोह रखता हूँ, मन में कुछ घृणा भी है,<br>कुछ द्वेष भी पालता हूँ।<br><br>कुछ पाप किए हैं मैंने, कुछ अच्छे कर्म भी किए हैं,<br>कभी किसी का दिल दुखाया है, कभी किसी के आँसू पोंछे हैं।<br><br>न पूरी तरह अच्छा हूँ, न पूरी तरह बुरा-बस इंसान हूँ,<br>कुछ अधूरा, कुछ सच्चा, और अपनी ही कमियों से हर रोज़ ,<br>थोड़ा बेहतर बनने की कोशिश में हूँ।”<br><br><strong>“Aisa kya karu ki Sab theek ho jaaye yrr”</strong>`,
+        opinionPrompt: "Aapka kya opinion hai? In pannon ko padhkar aapko kya laga aur aapke hisaab se ab kya karna chahiye? Apni raay zaroor batayein."
+      }
+    ];
+
+    /* ============================================================
+       WEB AUDIO PROCEDURAL SOUND EFFECTS
+       ============================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playLeatherSnap() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+      gain.gain.setValueAtTime(0.26, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    function playPaperFlip() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const duration = 0.3;
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(950, now);
+      filter.frequency.linearRampToValueAtTime(1750, now + duration);
+      filter.Q.value = 1.6;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + duration * 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    /* ============================================================
+       BUILD SHEETS & STRICT SIDE-BY-SIDE 3D STATE ENGINE
+       ============================================================ */
+    const bookWrapper = document.getElementById("bookWrapper");
+    const toggleOpenBtn = document.getElementById("toggleOpenBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const spreadIndicator = document.getElementById("spreadIndicator");
+    const soundBtn = document.getElementById("soundBtn");
+
+    const totalSheets = 12;
+    let currentFlipped = 0;
+    const sheetElements = [];
+
+    function renderPageHTML(p, sideClass) {
+      const paras = p.paragraphs.map(txt => `<p class="chapter-text">${txt}</p>`).join("");
+      const quoteHTML = p.quote ? `<blockquote class="shayari-quote">${p.quote}</blockquote>` : "";
+      const opinionHTML = p.opinionPrompt ? `<div class="opinion-prompt">${p.opinionPrompt}</div>` : "";
+      const hint = sideClass === "paper-right" ? "Next →" : "← Prev";
+      return `
+        <div class="face ${sideClass === "paper-right" ? "face-front" : "face-back"} paper-face ${sideClass}">
+          <div>
+            <div class="page-meta">
+              <span class="page-date">${p.date}</span>
+              <span class="page-num">Page ${p.num}</span>
+            </div>
+            <div class="page-body">
+              <h2 class="chapter-heading">${p.title}</h2>
+              ${paras}
+              ${quoteHTML}
+              ${opinionHTML}
+            </div>
+          </div>
+          <div class="page-footer">
+            <span>Adhure Panne</span>
+            <span>${hint}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildDiary() {
+      const savedTitle = localStorage.getItem("lalit_diary_title") || "My New Page...";
+      const savedBody = localStorage.getItem("lalit_diary_body") || "Whatever came to my heart today, I am writing here...\n\n";
+
+      // Base Right Page (Editable Panna)
+      const baseWritePage = document.createElement("div");
+      baseWritePage.className = "paper-face paper-right";
+      baseWritePage.style.cssText = "position:absolute; top:0; left:var(--page-w); width:var(--page-w); height:var(--page-h); z-index:1;";
+      baseWritePage.innerHTML = `
+        <div style="display:flex; flex-direction:column; height:100%;">
+          <div class="page-meta">
+            <span class="page-date">Today's Note</span>
+            <span class="page-num">My Page</span>
+          </div>
+          <div class="page-body">
+            <div class="editable-form">
+              <input type="text" id="userEntryTitle" class="diary-input-title" value="${savedTitle.replace(/"/g, '&quot;')}" placeholder="Write title..." />
+              <textarea id="userEntryBody" class="diary-textarea" placeholder="Write your thoughts here...">${savedBody}</textarea>
+              <div class="save-entry-row">
+                <button type="button" class="save-btn" id="saveEntryBtn">Save Page</button>
+                <span class="save-status" id="saveStatus"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      bookWrapper.appendChild(baseWritePage);
+
+      // Sheet 0: Front Cover + Fehrist
+      const sheet0 = document.createElement("div");
+      sheet0.className = "sheet cover-sheet";
+      sheet0.innerHTML = `
+        <div class="face face-front leather-front">
+          <div class="spine-ribs">
+            <div class="spine-rib"></div>
+            <div class="spine-rib"></div>
+            <div class="spine-rib"></div>
+            <div class="spine-rib"></div>
+            <div class="spine-rib"></div>
+          </div>
+          <div class="gold-frame">
+            <span class="corner-ornament corner-tl"></span>
+            <span class="corner-ornament corner-tr"></span>
+            <span class="corner-ornament corner-bl"></span>
+            <span class="corner-ornament corner-br"></span>
+            <div class="cover-emblem">✦ ❦ ✦</div>
+            <div class="cover-title-block">
+              <span class="cover-subtitle-top">Personal Diary • Lalit</span>
+              <h1 class="cover-main-title">UNKAHA... ADHOORA... MAIN</h1>
+              <div class="cover-divider"></div>
+              <p class="cover-quote">“Ek aisi kitaab, jiske kuch panne main kabhi dobara nahi kholna chahta.”</p>
+            </div>
+            <div class="cover-footer-hint">Fursat Agar Mile To Mujhe Parhna Jaroor, Nakaam Zindagi Ki Muqammal Kitab Hoon Main. ❤️</div>
+          </div>
+          <div class="leather-clasp" id="leatherClasp" title="Unfasten Clasp">
+            <div class="brass-snap"></div>
+          </div>
+        </div>
+
+        <div class="face face-back inside-front-cover">
+          <div class="ex-libris-card">
+            <div class="ex-libris-header">
+              <div class="ex-libris-tag">Ex-Libris • Personal Diary</div>
+              <div class="ex-libris-owner">This Diary Belongs To: <span>Lalit</span></div>
+            </div>
+            <div class="fehrist-box">
+              <div class="fehrist-title">✦ FEHRIST ✦</div>
+              <ul class="fehrist-list">
+                <li class="fehrist-item" data-target-spread="1"><span>Panna 1: Khud se shikayat</span><span class="fehrist-num">01</span></li>
+                <li class="fehrist-item" data-target-spread="1"><span>Panna 2: Meri family</span><span class="fehrist-num">02</span></li>
+                <li class="fehrist-item" data-target-spread="2"><span>Panna 3: Dosti & kirdaar</span><span class="fehrist-num">04</span></li>
+                <li class="fehrist-item" data-target-spread="3"><span>Panna 4: Akele insaan ka safar</span><span class="fehrist-num">06</span></li>
+                <li class="fehrist-item" data-target-spread="4"><span>Panna 5: Adhuri si mohabbat</span><span class="fehrist-num">08</span></li>
+                <li class="fehrist-item" data-target-spread="5"><span>Panna 6: Ek galatfahmi</span><span class="fehrist-num">09</span></li>
+                <li class="fehrist-item" data-target-spread="5"><span>Panna 7: Khud se sawaal</span><span class="fehrist-num">10</span></li>
+                <li class="fehrist-item" data-target-spread="6"><span>Panna 8: Sab theek hai...</span><span class="fehrist-num">12</span></li>
+                <li class="fehrist-item" data-target-spread="7"><span>Panna 9: Kuch dard jo bataye nahi</span><span class="fehrist-num">13</span></li>
+                <li class="fehrist-item" data-target-spread="7"><span>Panna 10: Ek sawaal khud se...</span><span class="fehrist-num">14</span></li>
+                <li class="fehrist-item" data-target-spread="8"><span>Panna 11: Ghar se door hone ki wajah</span><span class="fehrist-num">15</span></li>
+                <li class="fehrist-item" data-target-spread="9"><span>Mere apne, sabse pyaare</span><span class="fehrist-num">17</span></li>
+                <li class="fehrist-item" data-target-spread="10"><span>Aakhri Panna: Kahani baaki hai</span><span class="fehrist-num">19</span></li>
+                <li class="fehrist-item" data-target-spread="11"><span>Bas ek insaan hoon... (Shayari)</span><span class="fehrist-num">21</span></li>
+              </ul>
+            </div>
+            <div class="ex-libris-footer">← Click left page to close diary</div>
+          </div>
+        </div>
+      `;
+      bookWrapper.appendChild(sheet0);
+      sheetElements.push(sheet0);
+
+      // Sheets 1 to 10 (Pages 01..20)
+      for (let i = 0; i < 20; i += 2) {
+        const s = document.createElement("div");
+        s.className = "sheet";
+        s.innerHTML = renderPageHTML(diaryPages[i], "paper-right") + renderPageHTML(diaryPages[i + 1], "paper-left");
+        bookWrapper.appendChild(s);
+        sheetElements.push(s);
+      }
+
+      // Sheet 11: Page 21 (Front Right) + Blank Decorative Back Left Page
+      const sheet11 = document.createElement("div");
+      sheet11.className = "sheet";
+      const endLeftPage = `
+        <div class="face face-back paper-face paper-left">
+          <div>
+            <div class="page-meta">
+              <span class="page-date">Aapke Vichaar</span>
+              <span class="page-num">End Note</span>
+            </div>
+            <div class="page-body" style="justify-content: center; align-items: center; text-align: center;">
+              <h2 class="chapter-heading" style="margin-bottom: 10px;">✦ Shukriya ✦</h2>
+              <p class="chapter-text">Meri zindagi ke in adhure pannon ko padhne ke liye dil se shukriya.</p>
+              <blockquote class="shayari-quote" style="margin-top: 14px;">“Har kahani ka anjaam bura nahi hota, bas kuch pannon ko palatne ki himmat chahiye hoti hai.”</blockquote>
+              <p class="chapter-text" style="margin-top: 14px; font-style: italic; color: var(--ink-muted);">Daayein taraf (Right Page) par aap apne dil ki baat likh kar save kar sakte hain →</p>
+            </div>
+          </div>
+          <div class="page-footer">
+            <span>Adhure Panne</span>
+            <span>← Prev</span>
+          </div>
+        </div>
+      `;
+      sheet11.innerHTML = renderPageHTML(diaryPages[20], "paper-right") + endLeftPage;
+      bookWrapper.appendChild(sheet11);
+      sheetElements.push(sheet11);
+    }
+
+    function updateBookState() {
+      const clasp = document.getElementById("leatherClasp");
+      if (currentFlipped > 0) {
+        bookWrapper.classList.add("is-open");
+        if (clasp) clasp.classList.add("unfastened");
+        toggleOpenBtn.textContent = "Close Diary";
+      } else {
+        bookWrapper.classList.remove("is-open");
+        if (clasp) clasp.classList.remove("unfastened");
+        toggleOpenBtn.textContent = "Open Diary";
+      }
+
+      sheetElements.forEach((sheet, idx) => {
+        if (idx < currentFlipped) {
+          sheet.classList.add("flipped");
+          sheet.style.zIndex = 10 + idx;
+        } else {
+          sheet.classList.remove("flipped");
+          sheet.style.zIndex = 35 - idx;
+        }
+      });
+
+      prevBtn.disabled = currentFlipped === 0;
+      nextBtn.disabled = false;
+
+      if (currentFlipped === totalSheets) {
+        nextBtn.textContent = "Close Diary";
+      } else {
+        nextBtn.textContent = "Next →";
+      }
+
+      if (currentFlipped === 0) {
+        spreadIndicator.textContent = "Closed Diary";
+      } else if (currentFlipped === totalSheets) {
+        spreadIndicator.textContent = "My Page";
+      } else {
+        spreadIndicator.textContent = `${currentFlipped} / ${totalSheets}`;
+      }
+    }
+
+    function goToSpread(target) {
+      const clamped = Math.max(0, Math.min(totalSheets, target));
+      if (clamped === currentFlipped) return;
+
+      if ((currentFlipped === 0 && clamped > 0) || (currentFlipped > 0 && clamped === 0)) {
+        playLeatherSnap();
+      } else {
+        playPaperFlip();
+      }
+
+      currentFlipped = clamped;
+      updateBookState();
+    }
+
+    buildDiary();
+    updateBookState();
+
+    sheetElements.forEach((sheet, idx) => {
+      sheet.addEventListener("click", (e) => {
+        if (e.target.closest(".fehrist-item")) return;
+        if (idx === currentFlipped) {
+          goToSpread(currentFlipped + 1);
+        } else if (idx === currentFlipped - 1) {
+          goToSpread(currentFlipped - 1);
+        }
+      });
+    });
+
+    document.querySelectorAll(".fehrist-item").forEach((item) => {
+      item.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToSpread(parseInt(item.dataset.targetSpread, 10));
+      });
+    });
+
+    toggleOpenBtn.addEventListener("click", () => {
+      goToSpread(currentFlipped === 0 ? 1 : 0);
+    });
+
+    prevBtn.addEventListener("click", () => goToSpread(currentFlipped - 1));
+    nextBtn.addEventListener("click", () => {
+      if (currentFlipped === totalSheets) {
+        goToSpread(0);
+      } else {
+        goToSpread(currentFlipped + 1);
+      }
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    const saveEntryBtn = document.getElementById("saveEntryBtn");
+    const saveStatus = document.getElementById("saveStatus");
+    const userEntryTitle = document.getElementById("userEntryTitle");
+    const userEntryBody = document.getElementById("userEntryBody");
+
+    function persistEntry() {
+      localStorage.setItem("lalit_diary_title", userEntryTitle.value);
+      localStorage.setItem("lalit_diary_body", userEntryBody.value);
+      saveStatus.textContent = "✓ Saved";
+      setTimeout(() => { saveStatus.textContent = ""; }, 2000);
+    }
+
+    saveEntryBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      persistEntry();
+    });
+    userEntryTitle.addEventListener("input", persistEntry);
+    userEntryBody.addEventListener("input", persistEntry);
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === userEntryTitle || document.activeElement === userEntryBody) return;
+      if (e.key === "ArrowRight") {
+        if (currentFlipped === totalSheets) goToSpread(0);
+        else goToSpread(currentFlipped + 1);
+      }
+      if (e.key === "ArrowLeft") goToSpread(currentFlipped - 1);
+    });
+
+    let touchStartX = 0;
+    document.getElementById("stage").addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.getElementById("stage").addEventListener("touchend", (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        if (diffX < 0) {
+          if (currentFlipped === totalSheets) goToSpread(0);
+          else goToSpread(currentFlipped + 1);
+        } else {
+          goToSpread(currentFlipped - 1);
+        }
+      }
+    }, { passive: true });
+
+    const dustContainer = document.getElementById("dustContainer");
+    for (let i = 0; i < 18; i++) {
+      const d = document.createElement("div");
+      d.className = "dust";
+      d.style.left = `${Math.random() * 100}%`;
+      d.style.animationDuration = `${8 + Math.random() * 10}s`;
+      d.style.animationDelay = `${Math.random() * 8}s`;
+      d.style.width = d.style.height = `${2 + Math.random() * 2}px`;
+      dustContainer.appendChild(d);
+    }
+  </script>
+</body>
+</html>
